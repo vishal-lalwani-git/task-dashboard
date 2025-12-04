@@ -1,54 +1,87 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
-const initialTasks = [
-    { id: 1, title: "Fix API bug", status: "todo" },
-    { id: 2, title: "Write documentation", status: "in-progress" },
-    { id: 3, title: "Create dashboard layout", status: "done" }
-];
+function TaskBoard() {
+  const [tasks, setTasks] = useState([]);
+  const [text, setText] = useState("");
+  const [search, setSearch] = useState(""); // NEW: simple search filter
 
-export default function TaskBoard() {
-    const [tasks, setTasks] = useState(initialTasks);
-    const [filter, setFilter] = useState("all");
+  const addTask = () => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
 
-    const filteredTasks = tasks.filter(task =>
-        filter === "all" ? true : task.status === filter
-    );
+    const newTask = {
+      id: Date.now(),
+      text: trimmed,
+      createdAt: new Date().toLocaleString(), // NEW: timestamp field
+    };
 
-    function addTask() {
-        const title = prompt("Task title?");
-        if (!title) return;
+    setTasks((prev) => [...prev, newTask]);
+    setText("");
+  };
 
-        const newTask = {
-            id: Date.now(),
-            title,
-            status: "todo"
-        };
+  const deleteTask = (id) => {
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+  };
 
-        setTasks([...tasks, newTask]);
-    }
+  // NEW: simple, optional filtering
+  const filteredTasks = tasks.filter((t) =>
+    t.text.toLowerCase().includes(search.toLowerCase())
+  );
 
-    return (
-        <div style={{ padding: 20 }}>
-            <h2>Task Board</h2>
+  return (
+    <div style={{ padding: 20, maxWidth: 450 }}>
+      <h2>Task Board</h2>
 
-            <div style={{ marginBottom: 10 }}>
-                <button onClick={() => setFilter("all")}>All</button>
-                <button onClick={() => setFilter("todo")}>Todo</button>
-                <button onClick={() => setFilter("in-progress")}>In Progress</button>
-                <button onClick={() => setFilter("done")}>Done</button>
+      <div>
+        <input
+          placeholder="New task..."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button onClick={addTask} style={{ marginLeft: 10 }}>
+          Add
+        </button>
+      </div>
 
-                <button style={{ marginLeft: 20 }} onClick={addTask}>
-                    + Add Task
-                </button>
-            </div>
+      {/* NEW: search bar */}
+      <div style={{ marginTop: 15 }}>
+        <input
+          placeholder="Search tasks..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
 
-            <ul>
-                {filteredTasks.map(task => (
-                    <li key={task.id}>
-                        <strong>{task.title}</strong> – {task.status}
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
+      <ul style={{ marginTop: 20 }}>
+        {filteredTasks.map((t) => (
+          <li key={t.id} style={{ marginBottom: 8 }}>
+            <strong>{t.text}</strong>
+            <span style={{ marginLeft: 10, fontSize: 12, color: "#777" }}>
+              ({t.createdAt})
+            </span>
+            <button
+              onClick={() => deleteTask(t.id)}
+              style={{
+                marginLeft: 12,
+                background: "#e63946",
+                color: "white",
+                border: "none",
+                padding: "3px 7px",
+                borderRadius: 4,
+                cursor: "pointer",
+              }}
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {filteredTasks.length === 0 && (
+        <p style={{ color: "#666" }}>No tasks found.</p>
+      )}
+    </div>
+  );
 }
+
+export default TaskBoard;
